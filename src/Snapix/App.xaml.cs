@@ -354,10 +354,21 @@ namespace Snapix
                 Step("editor window (dark theme)", () =>
                 {
                     ThemeManager.Apply(true);
-                    var w = new EditorWindow();
+                    var w = new EditorWindow { Width = 1200, Height = 760 };
                     w.LoadDocument(doc);
                     w.Show();
                     w.UpdateLayout();
+                    w.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    if (w.Content is FrameworkElement root)
+                    {
+                        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                        rtb.Render(root);
+                        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+                        using var ms = new MemoryStream();
+                        enc.Save(ms);
+                        log.AppendLine("SCREENSHOT-BEGIN " + Convert.ToBase64String(ms.ToArray()) + " SCREENSHOT-END");
+                    }
                     w.Close();
                     ThemeManager.Apply(false);
                 });
