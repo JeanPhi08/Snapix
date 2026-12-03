@@ -25,7 +25,7 @@ namespace Snapix.UI
             _menu = new ContextMenuStrip
             {
                 ShowImageMargin = true,
-                ImageScalingSize = new Size(64, 40),
+                ImageScalingSize = new Size(16, 16),
                 Font = new Font("Segoe UI", 9.5f),
             };
 
@@ -103,9 +103,9 @@ namespace Snapix.UI
                 var r = e.ImageRectangle;
                 var g = e.Graphics;
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                int s = Math.Min(r.Width, r.Height);
-                float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, k = s / 16f;
-                using var pen = new Pen(Fore, Math.Max(1.5f, 1.8f * k)) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
+                float k = e.Graphics.DpiX / 96f; // fixed ~12px check, scaled for DPI
+                float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
+                using var pen = new Pen(Fore, 1.8f * k) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
                 g.DrawLines(pen, new[] { new PointF(cx - 5 * k, cy), new PointF(cx - 1.5f * k, cy + 3.5f * k), new PointF(cx + 5 * k, cy - 4 * k) });
             }
 
