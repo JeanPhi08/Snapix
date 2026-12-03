@@ -63,7 +63,7 @@ Filename: "{app}\{#AppExe}"; Description: "Lancer Snapix maintenant"; Flags: now
 Filename: "{app}\{#AppExe}"; Parameters: "--background --updated"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
-Filename: "{cmd}"; Parameters: "/C taskkill /IM {#AppExe} /F"; Flags: runhidden; RunOnceId: "KillSnapix"
+Filename: "{cmd}"; Parameters: "/C taskkill /F /IM Snapix*"; Flags: runhidden; RunOnceId: "KillSnapix"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
@@ -73,7 +73,7 @@ procedure KillRunning();
 var
   ResultCode: Integer;
 begin
-  Exec(ExpandConstant('{cmd}'), '/C taskkill /IM {#AppExe} /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{cmd}'), '/C taskkill /F /IM Snapix*', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Sleep(300);
 end;
 
