@@ -102,6 +102,7 @@ namespace Snapix.Core
                     return;
                 }
 
+                if (manual) _app.Notify("Mise à jour de Snapix", $"Téléchargement de la version {latest}…");
                 var dir = Path.Combine(Path.GetTempPath(), "SnapixUpdate");
                 Directory.CreateDirectory(dir);
                 var file = Path.Combine(dir, name);
@@ -118,9 +119,7 @@ namespace Snapix.Core
                 _pendingVersion = latest;
                 if (manual)
                 {
-                    var r = MessageBox.Show($"La version {latest} de Snapix est prête.\nL'installer maintenant ? Snapix redémarrera tout seul.",
-                        "Snapix — mise à jour", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                    if (r == MessageBoxResult.Yes) Install();
+                    Install(); // explicitly requested: install right away
                 }
                 else
                 {
@@ -166,6 +165,7 @@ namespace Snapix.Core
             }
         }
 
-        private static void Info(string text) => MessageBox.Show(text, "Snapix — mise à jour", MessageBoxButton.OK, MessageBoxImage.Information);
+        private static void Info(string text) =>
+            MessageBox.Show(text, "Snapix — mise à jour", MessageBoxButton.OK, MessageBoxImage.Information, MessageBoxResult.OK, MessageBoxOptions.DefaultDesktopOnly);
     }
 }

@@ -56,7 +56,7 @@ namespace Snapix.UI
             _icon = new NotifyIcon
             {
                 Icon = icon,
-                Text = "Snapix — Impr. écran pour capturer",
+                Text = $"Snapix {UpdateService.CurrentVersion} — Impr. écran pour capturer",
                 ContextMenuStrip = _menu,
                 Visible = true,
             };
@@ -77,7 +77,7 @@ namespace Snapix.UI
         private void ApplyTheme()
         {
             bool dark = ThemeManager.IsDark;
-            var renderer = dark ? new ToolStripProfessionalRenderer(new DarkColors()) : new ToolStripProfessionalRenderer();
+            var renderer = dark ? new DarkRenderer() : new ToolStripProfessionalRenderer();
             renderer.RoundedEdges = false;
             _menu.Renderer = renderer;
             _recentMenu.DropDown.Renderer = renderer;
@@ -91,6 +91,35 @@ namespace Snapix.UI
                 }
             }
             Paint(_menu.Items);
+        }
+
+        private sealed class DarkRenderer : ToolStripProfessionalRenderer
+        {
+            private static readonly Color Fore = Color.FromArgb(232, 234, 237);
+            public DarkRenderer() : base(new DarkColors()) { }
+
+            protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+            {
+                var r = e.ImageRectangle;
+                var g = e.Graphics;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                int s = Math.Min(r.Width, r.Height);
+                float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f, k = s / 16f;
+                using var pen = new Pen(Fore, Math.Max(1.5f, 1.8f * k)) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
+                g.DrawLines(pen, new[] { new PointF(cx - 5 * k, cy), new PointF(cx - 1.5f * k, cy + 3.5f * k), new PointF(cx + 5 * k, cy - 4 * k) });
+            }
+
+            protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+            {
+                e.ArrowColor = Fore;
+                base.OnRenderArrow(e);
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                e.TextColor = e.Item.Enabled ? Fore : Color.FromArgb(140, 140, 140);
+                base.OnRenderItemText(e);
+            }
         }
 
         private sealed class DarkColors : ProfessionalColorTable
@@ -111,8 +140,10 @@ namespace Snapix.UI
             public override Color MenuItemPressedGradientEnd => Hover;
             public override Color SeparatorDark => Line;
             public override Color SeparatorLight => Bg;
-            public override Color CheckBackground => Hover;
+            public override Color CheckBackground => Bg;
             public override Color CheckSelectedBackground => Hover;
+            public override Color CheckPressedBackground => Hover;
+            public override Color ButtonSelectedBorder => Bg;
         }
 
         private void RefreshMenu()
