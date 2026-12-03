@@ -1,0 +1,65 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart('v') }
+          else { $v = "1.0.${{ github.run_number }}" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $v"
+
+      - name: Publish (installer files)
+        run: dotnet publish src/Snapix/Snapix.csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -p:Version=${{ steps.ver.outputs.version }} -o publish
+
+      - name: Publish (portable single exe)
+        run: dotnet publish src/Snapix/Snapix.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -o portable
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          function Find-Iscc { Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1 }
+          $iscc = Find-Iscc
+          if (-not $iscc) { choco install innosetup -y --no-progress; $iscc = Find-Iscc }
+          Write-Host "Using $($iscc.FullName)"
+          & $iscc.FullName /DAppVersion=${{ steps.ver.outputs.version }} /DPublishDir=..\publish installer\Snapix.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Copy-Item portable\Snapix.exe "out\Snapix-Portable-${{ steps.ver.outputs.version }}.exe"
+          Get-ChildItem out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Snapix-${{ steps.ver.outputs.version }}
+          path: out/*.exe
+
+      - name: GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.exe
+          name: Snapix ${{ steps.ver.outputs.version }}
+          body: |
+            **Installation** : téléchargez `Snapix-Setup-${{ steps.ver.outputs.version }}.exe` et lancez-le (aucun droit administrateur nécessaire).
+            Windows peut afficher un avertissement SmartScreen car l'application n'est pas signée : cliquez sur « Informations complémentaires » puis « Exécuter quand même ».
+
+            `Snapix-Portable-…exe` : version sans installation (pas de lancement automatique au démarrage tant qu'il n'est pas activé dans les paramètres).

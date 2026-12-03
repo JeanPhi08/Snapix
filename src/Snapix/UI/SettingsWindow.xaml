@@ -1,0 +1,98 @@
+<Window x:Class="Snapix.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Snapix — Paramètres"
+        Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F5F7" UseLayoutRounding="True"
+        Icon="pack://application:,,,/Assets/snapix.ico"
+        FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="BorderBrush" Value="#E3E5E8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style x:Key="Header" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+        <Style x:Key="HotkeyBox" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Width" Value="210"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="IsReadOnlyCaretVisible" Value="False"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="16">
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Header}" Text="Raccourcis clavier"/>
+                <TextBlock Text="Cliquez dans une case puis appuyez sur la combinaison souhaitée. Retour arrière pour désactiver." Foreground="#80868B" TextWrapping="Wrap" Margin="0,0,0,8" FontSize="12"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="34"/>
+                        <RowDefinition Height="34"/>
+                        <RowDefinition Height="34"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Capturer une zone" VerticalAlignment="Center"/>
+                    <TextBox x:Name="HkRegion" Grid.Column="1" Style="{StaticResource HotkeyBox}" GotKeyboardFocus="Hotkey_GotFocus" LostKeyboardFocus="Hotkey_LostFocus" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
+                    <TextBlock Grid.Row="1" Text="Capturer l'écran actif" VerticalAlignment="Center"/>
+                    <TextBox x:Name="HkFull" Grid.Row="1" Grid.Column="1" Style="{StaticResource HotkeyBox}" GotKeyboardFocus="Hotkey_GotFocus" LostKeyboardFocus="Hotkey_LostFocus" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
+                    <TextBlock Grid.Row="2" Text="Capturer la dernière zone" VerticalAlignment="Center"/>
+                    <TextBox x:Name="HkLast" Grid.Row="2" Grid.Column="1" Style="{StaticResource HotkeyBox}" GotKeyboardFocus="Hotkey_GotFocus" LostKeyboardFocus="Hotkey_LostFocus" PreviewKeyDown="Hotkey_PreviewKeyDown"/>
+                </Grid>
+                <CheckBox x:Name="TakeOverPrintScreen" Margin="0,10,0,0" Content="Utiliser Impr. écran pour Snapix (désactive l'Outil Capture de Windows sur cette touche)"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Header}" Text="Général"/>
+                <CheckBox x:Name="StartWithWindows" Content="Lancer Snapix au démarrage de Windows"/>
+                <CheckBox x:Name="CloseAfterCopy" Content="Fermer l'éditeur après la copie (touche Entrée)"/>
+                <CheckBox x:Name="NotifyAfterCopy" Content="Afficher une notification après la copie"/>
+                <CheckBox x:Name="ShowMagnifier" Content="Afficher la loupe pendant la sélection de zone"/>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Header}" Text="Historique et fichiers"/>
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
+                    <TextBlock Text="Nombre de captures conservées" VerticalAlignment="Center"/>
+                    <TextBox x:Name="MaxHistory" Width="70" Height="26" Margin="10,0,0,0" VerticalContentAlignment="Center" Padding="4,0"/>
+                </StackPanel>
+                <TextBlock Text="Dossier proposé pour « Enregistrer… »" Margin="0,0,0,4"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Parcourir…" Padding="10,0" Height="28" Margin="6,0,0,0" Click="Browse_Click"/>
+                    <TextBox x:Name="SaveFolder" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
+                </DockPanel>
+                <TextBlock x:Name="HistoryPathText" Foreground="#80868B" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <DockPanel>
+            <TextBlock x:Name="VersionText" Foreground="#80868B" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Annuler" Width="100" Height="32" Margin="0,0,8,0" IsCancel="True" Click="Cancel_Click"/>
+                <Button Content="Enregistrer" Width="110" Height="32" IsDefault="True" Click="Save_Click" Background="#1E88E5" Foreground="White" BorderThickness="0"/>
+            </StackPanel>
+        </DockPanel>
+    </StackPanel>
+</Window>

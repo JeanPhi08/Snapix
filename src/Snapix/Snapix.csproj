@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\snapix.ico</ApplicationIcon>
+    <AssemblyName>Snapix</AssemblyName>
+    <RootNamespace>Snapix</RootNamespace>
+    <Product>Snapix</Product>
+    <Description>Capture d'écran, annotation et historique</Description>
+    <Version>1.0.0</Version>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\snapix.ico" />
+    <Resource Include="Assets\snapix.png" />
+  </ItemGroup>
+
+</Project>
