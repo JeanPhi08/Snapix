@@ -59,6 +59,8 @@ Root: HKCU; Subkey: "Control Panel\Keyboard"; ValueType: dword; ValueName: "Prin
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Lancer Snapix maintenant"; Flags: nowait postinstall skipifsilent
+; Silent install = automatic update: restart Snapix in the background.
+Filename: "{app}\{#AppExe}"; Parameters: "--background --updated"; Flags: nowait; Check: WizardSilent
 
 [UninstallRun]
 Filename: "{cmd}"; Parameters: "/C taskkill /IM {#AppExe} /F"; Flags: runhidden; RunOnceId: "KillSnapix"

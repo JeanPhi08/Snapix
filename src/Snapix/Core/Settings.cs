@@ -15,6 +15,7 @@ namespace Snapix.Core
         public bool CloseEditorAfterCopy { get; set; } = true;
         public bool ShowNotificationAfterCopy { get; set; } = false;
         public bool ShowMagnifier { get; set; } = true;
+        public bool AutoUpdate { get; set; } = true;
         public bool EditorShowHistory { get; set; } = true;
         public int MaxHistory { get; set; } = 300;
         public string SaveFolder { get; set; } = "";

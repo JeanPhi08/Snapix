@@ -28,6 +28,7 @@ namespace Snapix.UI
             CloseAfterCopy.IsChecked = s.CloseEditorAfterCopy;
             NotifyAfterCopy.IsChecked = s.ShowNotificationAfterCopy;
             ShowMagnifier.IsChecked = s.ShowMagnifier;
+            AutoUpdate.IsChecked = s.AutoUpdate;
             MaxHistory.Text = s.MaxHistory.ToString();
             SaveFolder.Text = s.EffectiveSaveFolder;
             HistoryPathText.Text = "Les captures de l'historique sont stockées dans : " + HistoryStore.Root;
@@ -111,6 +112,7 @@ namespace Snapix.UI
             s.CloseEditorAfterCopy = CloseAfterCopy.IsChecked == true;
             s.ShowNotificationAfterCopy = NotifyAfterCopy.IsChecked == true;
             s.ShowMagnifier = ShowMagnifier.IsChecked == true;
+            s.AutoUpdate = AutoUpdate.IsChecked == true;
             if (int.TryParse(MaxHistory.Text.Trim(), out var max)) s.MaxHistory = Math.Clamp(max, 10, 100000);
 
             var defaultFolder = new AppSettings().EffectiveSaveFolder;

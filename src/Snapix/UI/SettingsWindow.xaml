@@ -68,6 +68,7 @@
                 <CheckBox x:Name="CloseAfterCopy" Content="Fermer l'éditeur après la copie (touche Entrée)"/>
                 <CheckBox x:Name="NotifyAfterCopy" Content="Afficher une notification après la copie"/>
                 <CheckBox x:Name="ShowMagnifier" Content="Afficher la loupe pendant la sélection de zone"/>
+                <CheckBox x:Name="AutoUpdate" Content="Installer automatiquement les mises à jour"/>
             </StackPanel>
         </Border>
 

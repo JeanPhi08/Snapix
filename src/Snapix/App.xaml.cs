@@ -25,6 +25,7 @@ namespace Snapix
         private HistoryWindow _historyWindow;
         private SettingsWindow _settingsWindow;
         private bool _capturing;
+        private UpdateService _updates;
 
         public HotkeyManager Hotkeys => _hotkeys;
 
@@ -94,7 +95,14 @@ namespace Snapix
             }) { IsBackground = true, Name = "Snapix show listener" };
             t.Start();
 
-            if (!s.FirstRunDone)
+            _updates = new UpdateService(this);
+            _updates.Start();
+
+            if (e.Args.Any(a => a.Equals("--updated", StringComparison.OrdinalIgnoreCase)))
+            {
+                _tray.ShowBalloon("Snapix a été mis à jour", $"Version {UpdateService.CurrentVersion} installée.");
+            }
+            else if (!s.FirstRunDone)
             {
                 s.FirstRunDone = true;
                 AppSettings.Save();
@@ -268,6 +276,8 @@ namespace Snapix
             }
             _settingsWindow.Activate();
         }
+
+        public void CheckForUpdates() => _ = _updates?.CheckAsync(manual: true);
 
         public void Notify(string title, string text) => _tray?.ShowBalloon(title, text);
 

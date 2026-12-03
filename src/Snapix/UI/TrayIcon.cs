@@ -38,6 +38,7 @@ namespace Snapix.UI
             var folderItem = new ToolStripMenuItem("Ouvrir le dossier des captures", null, (_, _) => OpenFolder());
             var settingsItem = new ToolStripMenuItem("Paramètres…", null, (_, _) => _app.ShowSettings());
             _startupItem = new ToolStripMenuItem("Lancer au démarrage de Windows", null, (_, _) => ToggleStartup()) { CheckOnClick = false };
+            var updateItem = new ToolStripMenuItem("Rechercher des mises à jour", null, (_, _) => _app.CheckForUpdates());
             var exitItem = new ToolStripMenuItem("Quitter Snapix", null, (_, _) => _app.ExitApp());
 
             _menu.Items.AddRange(new ToolStripItem[]
@@ -46,7 +47,7 @@ namespace Snapix.UI
                 new ToolStripSeparator(),
                 _recentMenu, historyItem, folderItem,
                 new ToolStripSeparator(),
-                settingsItem, _startupItem,
+                settingsItem, _startupItem, updateItem,
                 new ToolStripSeparator(),
                 exitItem
             });
