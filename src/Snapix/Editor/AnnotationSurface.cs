@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace Snapix.Editor
 {
-    public enum Tool { Select, Rect, Ellipse, Line, Arrow, Freehand, Highlight, Text, Bubble, Step, Blur, Pixelate, Crop, Picker }
+    public enum Tool { Select, Rect, Ellipse, Line, Arrow, Freehand, Highlight, Text, Bubble, Step, Blur, Pixelate, Crop, Picker, Sticker }
 
     /// <summary>
     /// The drawing surface. Its coordinate space is the image pixel space; the parent applies the zoom.
@@ -32,6 +32,7 @@ namespace Snapix.Editor
         public double CurrentFontSize { get; set; } = 24;
         public TextStyleKind CurrentTextStyle { get; set; } = TextStyleKind.Outline;
         public bool CurrentFilled { get; set; }
+        public string CurrentEmoji { get; set; } = "😀";
 
         /// <summary>DIPs per image pixel on screen (used to keep handles a constant size).</summary>
         public double ViewScale { get; set; } = 1;
@@ -318,6 +319,7 @@ namespace Snapix.Editor
                 Tool.Blur => new BlurShape { X = p.X, Y = p.Y },
                 Tool.Pixelate => new PixelateShape { X = p.X, Y = p.Y },
                 Tool.Bubble => new BubbleShape { X = p.X, Y = p.Y, FontSize = CurrentFontSize },
+                Tool.Sticker => new StickerShape { X = p.X, Y = p.Y, Emoji = CurrentEmoji },
                 _ => null,
             };
             if (s == null) return null;
@@ -348,6 +350,9 @@ namespace Snapix.Editor
                     var cp = Clamp(p);
                     switch (_creating)
                     {
+                        case StickerShape sticker:
+                            sticker.SetFromPoints(_start, cp, true);
+                            break;
                         case BubbleShape bubble:
                             bubble.SetFromPoints(_start, cp, shift);
                             bubble.Tail = new Point(bubble.X + bubble.W * 0.25, bubble.Y + bubble.H + Math.Max(20, bubble.H * 0.5));
@@ -423,7 +428,16 @@ namespace Snapix.Editor
                     {
                         _doc.Shapes.Remove(s);
                         _doc.DropLastUndo();
-                        if (s is BubbleShape && _tool == Tool.Bubble)
+                        if (s is StickerShape && _tool == Tool.Sticker)
+                        {
+                            // Simple click with the sticker tool: place a sticker centered on the click.
+                            _doc.PushUndo();
+                            double side = Math.Max(32, CurrentFontSize * 3);
+                            var st = new StickerShape { X = _start.X - side / 2, Y = _start.Y - side / 2, W = side, H = side, Emoji = CurrentEmoji };
+                            _doc.Shapes.Add(st);
+                            Selected = st;
+                        }
+                        else if (s is BubbleShape && _tool == Tool.Bubble)
                         {
                             // Simple click with the bubble tool: create a default-sized bubble.
                             _doc.PushUndo();

@@ -26,6 +26,7 @@ namespace Snapix.Core
         public double FontSize { get; set; } = 24;
         public int TextStyle { get; set; } = 0;
         public bool Filled { get; set; } = false;
+        public string Emoji { get; set; } = "😀";
 
         public int[] LastRegion { get; set; }
         public bool FirstRunDone { get; set; }

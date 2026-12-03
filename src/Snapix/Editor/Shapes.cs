@@ -23,6 +23,7 @@ namespace Snapix.Editor
     [JsonDerivedType(typeof(TextShape), "text")]
     [JsonDerivedType(typeof(BubbleShape), "bubble")]
     [JsonDerivedType(typeof(StepShape), "step")]
+    [JsonDerivedType(typeof(StickerShape), "sticker")]
     public abstract class Shape
     {
         public string Color { get; set; } = "#FFE53935";
@@ -360,5 +361,12 @@ namespace Snapix.Editor
         public override void Move(double dx, double dy) { X += dx; Y += dy; }
         public override bool HitTest(Point p, double tol) => Dist(p, new Point(X, Y)) <= Radius + tol;
         public override bool IsDegenerate => false;
+    }
+
+    /// <summary>Color emoji sticker, like ShareX's sticker tool.</summary>
+    public class StickerShape : BoxShape
+    {
+        public string Emoji { get; set; } = "😀";
+        public override bool IsDegenerate => W < 8 || H < 8;
     }
 }

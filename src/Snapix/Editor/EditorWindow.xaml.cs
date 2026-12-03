@@ -55,6 +55,8 @@ namespace Snapix.Editor
             Surface.CurrentFilled = FilledCheck.IsChecked == true;
 
             ToolRect.IsChecked = true;
+            Surface.CurrentEmoji = string.IsNullOrEmpty(s.Emoji) ? "😀" : s.Emoji;
+            StickerIcon.Source = EmojiRenderer.Get(Surface.CurrentEmoji);
             CopyButtonText.Text = s.CloseEditorAfterCopy ? "Copier et fermer (Entrée)" : "Copier (Entrée)";
 
             HistoryList.ItemsSource = HistoryStore.Instance.Items;
@@ -222,6 +224,73 @@ namespace Snapix.Editor
             }
         }
 
+        // ---------------- Stickers ----------------
+        private System.Windows.Controls.Primitives.Popup _stickerPopup;
+
+        private void ToolSticker_Click(object sender, MouseButtonEventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(ShowStickerPicker), DispatcherPriority.Input);
+        }
+
+        private void ShowStickerPicker()
+        {
+            if (_stickerPopup == null)
+            {
+                var stack = new StackPanel { Margin = new Thickness(10) };
+                foreach (var (name, items) in EmojiRenderer.Groups)
+                {
+                    var header = new TextBlock { Text = name, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 6, 0, 4) };
+                    header.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+                    stack.Children.Add(header);
+                    var wrap = new WrapPanel { Width = 400 };
+                    foreach (var emoji in items)
+                    {
+                        var e = emoji;
+                        var b = new Button
+                        {
+                            Width = 40, Height = 40, Margin = new Thickness(0), Style = (Style)FindResource("FlatButton"),
+                            Padding = new Thickness(4), ToolTip = e,
+                            Content = new Image { Source = EmojiRenderer.Get(e), Width = 30, Height = 30 },
+                        };
+                        b.Click += (_, _) => PickEmoji(e);
+                        wrap.Children.Add(b);
+                    }
+                    stack.Children.Add(wrap);
+                }
+                var hint = new TextBlock
+                {
+                    Text = "Clic sur l'image : place le smiley · Glisser : choisir sa taille",
+                    FontSize = 11.5, Margin = new Thickness(4, 8, 0, 0),
+                };
+                hint.SetResourceReference(TextBlock.ForegroundProperty, "Text.Muted");
+                stack.Children.Add(hint);
+                var border = new Border
+                {
+                    CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1),
+                    Child = new ScrollViewer { Content = stack, MaxHeight = 460, VerticalScrollBarVisibility = ScrollBarVisibility.Auto },
+                };
+                border.SetResourceReference(Border.BackgroundProperty, "Bg.Panel");
+                border.SetResourceReference(Border.BorderBrushProperty, "Border.Strong");
+                _stickerPopup = new System.Windows.Controls.Primitives.Popup
+                {
+                    Child = border, StaysOpen = false, AllowsTransparency = true,
+                    PlacementTarget = ToolSticker, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+                    VerticalOffset = 4,
+                };
+            }
+            _stickerPopup.IsOpen = true;
+        }
+
+        private void PickEmoji(string emoji)
+        {
+            _stickerPopup.IsOpen = false;
+            Surface.CurrentEmoji = emoji;
+            AppSettings.Current.Emoji = emoji;
+            StickerIcon.Source = EmojiRenderer.Get(emoji);
+            ApplyToSelected("emoji", sh => sh is StickerShape, sh => ((StickerShape)sh).Emoji = emoji);
+            ToolSticker.IsChecked = true;
+        }
+
         private void SelectTool(Tool tool)
         {
             RadioButton rb = tool switch
@@ -229,7 +298,7 @@ namespace Snapix.Editor
                 Tool.Select => ToolSelect, Tool.Rect => ToolRect, Tool.Ellipse => ToolEllipse, Tool.Arrow => ToolArrow,
                 Tool.Line => ToolLine, Tool.Freehand => ToolFreehand, Tool.Highlight => ToolHighlight, Tool.Text => ToolText,
                 Tool.Bubble => ToolBubble, Tool.Step => ToolStep, Tool.Blur => ToolBlur, Tool.Pixelate => ToolPixelate,
-                Tool.Crop => ToolCrop, Tool.Picker => ToolPicker, _ => ToolRect
+                Tool.Crop => ToolCrop, Tool.Picker => ToolPicker, Tool.Sticker => ToolSticker, _ => ToolRect
             };
             rb.IsChecked = true;
         }
@@ -615,6 +684,7 @@ namespace Snapix.Editor
                 Key.P => Tool.Pixelate,
                 Key.C => Tool.Crop,
                 Key.I => Tool.Picker,
+                Key.K => Tool.Sticker,
                 _ => null
             };
             if (tool.HasValue)

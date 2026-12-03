@@ -74,6 +74,20 @@ namespace Snapix.Editor
                 case BubbleShape bubble:
                     DrawBubble(dc, bubble, color, brush);
                     break;
+                case StickerShape sticker:
+                {
+                    var img = EmojiRenderer.Get(sticker.Emoji);
+                    var r = sticker.Rect;
+                    double side = Math.Min(r.Width, r.Height);
+                    if (img == null || side < 1) break;
+                    var target = new Rect(r.Left + (r.Width - side) / 2, r.Top + (r.Height - side) / 2, side, side);
+                    var group = new DrawingGroup();
+                    RenderOptions.SetBitmapScalingMode(group, BitmapScalingMode.HighQuality);
+                    group.Children.Add(new ImageDrawing(img, target));
+                    group.Freeze();
+                    dc.DrawDrawing(group);
+                    break;
+                }
                 case RectShape r:
                 {
                     var pen = FrozenPen(new Pen(brush, r.Thickness) { LineJoin = PenLineJoin.Miter });

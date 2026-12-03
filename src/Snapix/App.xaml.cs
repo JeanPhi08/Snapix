@@ -342,6 +342,8 @@ namespace Snapix
                         new TextShape { X = 220, Y = 280, Text = "Fond", Style = TextStyleKind.Background },
                         new BubbleShape { X = 400, Y = 200, W = 150, H = 60, Text = "Bulle", TailX = 380, TailY = 300 },
                         new StepShape { X = 600, Y = 30 },
+                        new StickerShape { X = 540, Y = 260, W = 80, H = 80, Emoji = "😂" },
+                        new StickerShape { X = 20, Y = 60, W = 60, H = 60, Emoji = "👍" },
                     }, null);
                     var json = Shape.Serialize(doc.Shapes);
                     if (Shape.Deserialize(json).Count != doc.Shapes.Count) throw new Exception("serialization");
@@ -350,6 +352,7 @@ namespace Snapix
                     doc.Undo();
                     var final = doc.RenderFinal();
                     if (final.PixelWidth != 640) throw new Exception("render size");
+                    if (EmojiRenderer.Get("😀") == null) throw new Exception("emoji rendering failed (see errors.log)");
                 });
                 Step("editor window", () =>
                 {
