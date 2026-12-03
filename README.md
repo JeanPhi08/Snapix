@@ -50,7 +50,7 @@ Cliquez sur **Informations complémentaires** puis **Exécuter quand même**.
 - C# / .NET 10 (WPF + WinForms pour l'overlay de sélection et l'icône de notification)
 - `dotnet build src/Snapix/Snapix.csproj` (compile aussi sous Linux grâce à `EnableWindowsTargeting`)
 - L'installateur (Inno Setup) est produit par GitHub Actions (`.github/workflows/build.yml`).
-  Pousser un tag `vX.Y.Z` crée une Release avec l'installateur et une version portable.
+  Chaque push sur `main` publie une Release `v1.0.N` (installateur + version portable) ; Snapix l'installe automatiquement.
 
 ```
 src/Snapix/
