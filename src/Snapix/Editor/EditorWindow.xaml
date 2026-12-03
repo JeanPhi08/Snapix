@@ -11,8 +11,6 @@
         FontFamily="Segoe UI" FontSize="13">
     <Window.Resources>
         <SolidColorBrush x:Key="Accent" Color="#1E88E5"/>
-        <SolidColorBrush x:Key="AccentLight" Color="{DynamicResource AccentLight}"/>
-        <SolidColorBrush x:Key="IconBrush" Color="{DynamicResource Text.Primary}"/>
 
         <Style x:Key="Icon" TargetType="Path">
             <Setter Property="Stroke" Value="{DynamicResource Text.Primary}"/>
