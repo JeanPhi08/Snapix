@@ -28,6 +28,14 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <ContextMenu x:Key="HistoryItemMenu" x:Shared="False">
+                                    <MenuItem Header="Ouvrir dans l'éditeur" FontWeight="SemiBold" Click="Open_Click"/>
+                                    <MenuItem Header="Copier l'image" Click="Copy_Click"/>
+                                    <MenuItem Header="Enregistrer sous…" Click="SaveAs_Click"/>
+                                    <MenuItem Header="Afficher dans l'explorateur" Click="Explorer_Click"/>
+                                    <Separator/>
+                                    <MenuItem Header="Supprimer" Click="Delete_Click"/>
+                                </ContextMenu>
     </Window.Resources>
     <DockPanel>
         <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E3E5E8" BorderThickness="0,0,0,1" Padding="16,10">
@@ -77,18 +85,7 @@
                                 </ControlTemplate>
                             </Setter.Value>
                         </Setter>
-                        <Setter Property="ContextMenu">
-                            <Setter.Value>
-                                <ContextMenu>
-                                    <MenuItem Header="Ouvrir dans l'éditeur" FontWeight="SemiBold" Click="Open_Click"/>
-                                    <MenuItem Header="Copier l'image" Click="Copy_Click"/>
-                                    <MenuItem Header="Enregistrer sous…" Click="SaveAs_Click"/>
-                                    <MenuItem Header="Afficher dans l'explorateur" Click="Explorer_Click"/>
-                                    <Separator/>
-                                    <MenuItem Header="Supprimer" Click="Delete_Click"/>
-                                </ContextMenu>
-                            </Setter.Value>
-                        </Setter>
+                        <Setter Property="ContextMenu" Value="{StaticResource HistoryItemMenu}"/>
                     </Style>
                 </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>

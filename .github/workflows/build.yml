@@ -32,6 +32,14 @@ jobs:
       - name: Publish (installer files)
         run: dotnet publish src/Snapix/Snapix.csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -p:Version=${{ steps.ver.outputs.version }} -o publish
 
+      - name: Self test (opens every window)
+        shell: pwsh
+        run: |
+          $p = Start-Process publish\Snapix.exe -ArgumentList "--selftest" -PassThru -Wait
+          Get-Content publish\selftest.log
+          Remove-Item publish\selftest.log -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Self test failed ($($p.ExitCode))" }
+
       - name: Publish (portable single exe)
         run: dotnet publish src/Snapix/Snapix.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ steps.ver.outputs.version }} -o portable
 

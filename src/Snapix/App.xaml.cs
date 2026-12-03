@@ -32,6 +32,11 @@ namespace Snapix
         {
             base.OnStartup(e);
             bool background = e.Args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase));
+            if (e.Args.Any(a => a.Equals("--selftest", StringComparison.OrdinalIgnoreCase)))
+            {
+                RunSelfTest();
+                return;
+            }
 
             _mutex = new Mutex(true, MutexName, out bool isFirst);
             if (!isFirst)
@@ -278,6 +283,79 @@ namespace Snapix
             _tray?.Dispose();
             try { _mutex?.ReleaseMutex(); } catch { }
             base.OnExit(e);
+        }
+
+        // ================= Self test (run by CI) =================
+        /// <summary>Builds every window and exercises the editor without user input. Exit code 0 = OK.</summary>
+        private void RunSelfTest()
+        {
+            int code = 0;
+            var log = new System.Text.StringBuilder();
+            void Step(string name, Action a)
+            {
+                try { a(); log.AppendLine("OK   " + name); }
+                catch (Exception ex) { code = 1; log.AppendLine("FAIL " + name + ": " + ex); }
+            }
+            try
+            {
+                System.Windows.Media.Imaging.BitmapSource img = null;
+                Step("capture", () =>
+                {
+                    using var bmp = new System.Drawing.Bitmap(640, 360);
+                    using (var g = System.Drawing.Graphics.FromImage(bmp)) g.Clear(System.Drawing.Color.SteelBlue);
+                    img = ImageUtil.ToBitmapSource(bmp);
+                });
+                Step("region selector", () =>
+                {
+                    using var bmp = new System.Drawing.Bitmap(800, 600);
+                    using var f = new RegionSelectorForm(bmp, new System.Drawing.Rectangle(0, 0, 800, 600), new List<System.Drawing.Rectangle> { new(10, 10, 100, 100) }, true);
+                    f.CreateControl();
+                });
+                EditorDocument doc = null;
+                Step("document + shapes", () =>
+                {
+                    doc = new EditorDocument(img, new List<Shape>
+                    {
+                        new RectShape { X = 10, Y = 10, W = 100, H = 50 },
+                        new EllipseShape { X = 50, Y = 50, W = 80, H = 40, Filled = true },
+                        new ArrowShape { X1 = 10, Y1 = 200, X2 = 200, Y2 = 100 },
+                        new LineShape { X1 = 0, Y1 = 0, X2 = 50, Y2 = 50 },
+                        new FreehandShape { Points = new List<double> { 1, 1, 20, 30, 40, 10 } },
+                        new HighlightShape { X = 300, Y = 20, W = 100, H = 30 },
+                        new BlurShape { X = 300, Y = 100, W = 100, H = 60 },
+                        new PixelateShape { X = 420, Y = 100, W = 100, H = 60 },
+                        new TextShape { X = 20, Y = 280, Text = "Bonjour", Style = TextStyleKind.Outline },
+                        new TextShape { X = 220, Y = 280, Text = "Fond", Style = TextStyleKind.Background },
+                        new BubbleShape { X = 400, Y = 200, W = 150, H = 60, Text = "Bulle", TailX = 380, TailY = 300 },
+                        new StepShape { X = 600, Y = 30 },
+                    }, null);
+                    var json = Shape.Serialize(doc.Shapes);
+                    if (Shape.Deserialize(json).Count != doc.Shapes.Count) throw new Exception("serialization");
+                    doc.PushUndo();
+                    doc.Crop(new Int32Rect(5, 5, 600, 340));
+                    doc.Undo();
+                    var final = doc.RenderFinal();
+                    if (final.PixelWidth != 640) throw new Exception("render size");
+                });
+                Step("editor window", () =>
+                {
+                    var w = new EditorWindow();
+                    w.LoadDocument(doc);
+                    w.Show();
+                    w.UpdateLayout();
+                    w.Close();
+                });
+                Step("history window", () => { var w = new HistoryWindow(); w.Show(); w.UpdateLayout(); w.Close(); });
+                Step("settings window", () =>
+                {
+                    _hotkeys = new HotkeyManager(Dispatcher);
+                    var w = new SettingsWindow(); w.Show(); w.UpdateLayout(); w.Close();
+                });
+            }
+            catch (Exception ex) { code = 1; log.AppendLine("FAIL " + ex); }
+            try { File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "selftest.log"), log.ToString()); } catch { }
+            Console.WriteLine(log.ToString());
+            Shutdown(code);
         }
 
         // ================= Errors =================
