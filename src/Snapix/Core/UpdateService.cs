@@ -53,7 +53,7 @@ namespace Snapix.Core
                 return;
             }
             if (!AppSettings.Current.AutoUpdate || DateTime.Now < _nextCheck) return;
-            _nextCheck = DateTime.Now.AddHours(6);
+            _nextCheck = DateTime.Now.AddHours(1);
             await CheckAsync(manual: false);
         }
 
