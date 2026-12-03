@@ -339,13 +339,20 @@ namespace Snapix
                 });
                 Step("editor window", () =>
                 {
+                    HistoryStore.Instance.Items.Add(new HistoryItem { Id = "selftest", Folder = Path.GetTempPath(), CreatedAt = DateTime.Now, Width = 640, Height = 360 });
                     var w = new EditorWindow();
                     w.LoadDocument(doc);
                     w.Show();
                     w.UpdateLayout();
+                    if (w.FindResource("HistoryItemMenu") is not System.Windows.Controls.ContextMenu) throw new Exception("menu");
                     w.Close();
                 });
-                Step("history window", () => { var w = new HistoryWindow(); w.Show(); w.UpdateLayout(); w.Close(); });
+                Step("history window", () =>
+                {
+                    var w = new HistoryWindow(); w.Show(); w.UpdateLayout();
+                    if (w.FindResource("HistoryItemMenu") is not System.Windows.Controls.ContextMenu) throw new Exception("menu");
+                    w.Close();
+                });
                 Step("settings window", () =>
                 {
                     _hotkeys = new HotkeyManager(Dispatcher);
