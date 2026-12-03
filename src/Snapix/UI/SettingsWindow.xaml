@@ -4,14 +4,14 @@
         Title="Snapix — Paramètres"
         Width="560" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
-        Background="#F4F5F7" UseLayoutRounding="True"
+        Background="{DynamicResource Bg.Window}" UseLayoutRounding="True"
         Icon="pack://application:,,,/Assets/snapix.ico"
         FontFamily="Segoe UI" FontSize="13">
     <Window.Resources>
         <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource Bg.Panel}"/>
             <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="BorderBrush" Value="#E3E5E8"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border.Light}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="16,12"/>
             <Setter Property="Margin" Value="0,0,0,12"/>
@@ -27,7 +27,7 @@
         <Style x:Key="HotkeyBox" TargetType="TextBox">
             <Setter Property="IsReadOnly" Value="True"/>
             <Setter Property="Width" Value="210"/>
-            <Setter Property="Height" Value="28"/>
+            <Setter Property="Height" Value="32"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Padding" Value="6,0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -39,7 +39,7 @@
         <Border Style="{StaticResource Card}">
             <StackPanel>
                 <TextBlock Style="{StaticResource Header}" Text="Raccourcis clavier"/>
-                <TextBlock Text="Cliquez dans une case puis appuyez sur la combinaison souhaitée. Retour arrière pour désactiver." Foreground="#80868B" TextWrapping="Wrap" Margin="0,0,0,8" FontSize="12"/>
+                <TextBlock Text="Cliquez dans une case puis appuyez sur la combinaison souhaitée. Retour arrière pour désactiver." Foreground="{DynamicResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,8" FontSize="12"/>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -76,19 +76,19 @@
                 <TextBlock Style="{StaticResource Header}" Text="Historique et fichiers"/>
                 <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
                     <TextBlock Text="Nombre de captures conservées" VerticalAlignment="Center"/>
-                    <TextBox x:Name="MaxHistory" Width="70" Height="26" Margin="10,0,0,0" VerticalContentAlignment="Center" Padding="4,0"/>
+                    <TextBox x:Name="MaxHistory" Width="70" Height="32" Margin="10,0,0,0" VerticalContentAlignment="Center" Padding="4,0"/>
                 </StackPanel>
                 <TextBlock Text="Dossier proposé pour « Enregistrer… »" Margin="0,0,0,4"/>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Parcourir…" Padding="10,0" Height="28" Margin="6,0,0,0" Click="Browse_Click"/>
-                    <TextBox x:Name="SaveFolder" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
+                    <Button DockPanel.Dock="Right" Content="Parcourir…" Padding="10,0" Height="32" Margin="6,0,0,0" Click="Browse_Click"/>
+                    <TextBox x:Name="SaveFolder" Height="32" VerticalContentAlignment="Center" Padding="4,0"/>
                 </DockPanel>
-                <TextBlock x:Name="HistoryPathText" Foreground="#80868B" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="HistoryPathText" Foreground="{DynamicResource Text.Muted}" FontSize="11.5" Margin="0,8,0,0" TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
 
         <DockPanel>
-            <TextBlock x:Name="VersionText" Foreground="#80868B" VerticalAlignment="Center"/>
+            <TextBlock x:Name="VersionText" Foreground="{DynamicResource Text.Muted}" VerticalAlignment="Center"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Annuler" Width="100" Height="32" Margin="0,0,8,0" IsCancel="True" Click="Cancel_Click"/>
                 <Button Content="Enregistrer" Width="110" Height="32" IsDefault="True" Click="Save_Click" Background="#1E88E5" Foreground="White" BorderThickness="0"/>

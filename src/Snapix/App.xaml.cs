@@ -31,7 +31,12 @@ namespace Snapix
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            System.Windows.Forms.Application.EnableVisualStyles();
             bool background = e.Args.Any(a => a.Equals("--background", StringComparison.OrdinalIgnoreCase));
+#pragma warning disable WFO5001
+            System.Windows.Forms.Application.SetColorMode(System.Windows.Forms.SystemColorMode.System);
+#pragma warning restore WFO5001
+            ThemeManager.Initialize();
             if (e.Args.Any(a => a.Equals("--selftest", StringComparison.OrdinalIgnoreCase)))
             {
                 RunSelfTest();
@@ -48,7 +53,6 @@ namespace Snapix
             }
 
             DispatcherUnhandledException += OnUnhandledException;
-            System.Windows.Forms.Application.EnableVisualStyles();
             System.Windows.Forms.Application.SetUnhandledExceptionMode(System.Windows.Forms.UnhandledExceptionMode.CatchException);
             System.Windows.Forms.Application.ThreadException += (_, ex) => LogError(ex.Exception);
 
@@ -346,6 +350,16 @@ namespace Snapix
                     w.UpdateLayout();
                     if (w.FindResource("HistoryItemMenu") is not System.Windows.Controls.ContextMenu) throw new Exception("menu");
                     w.Close();
+                });
+                Step("editor window (dark theme)", () =>
+                {
+                    ThemeManager.Apply(true);
+                    var w = new EditorWindow();
+                    w.LoadDocument(doc);
+                    w.Show();
+                    w.UpdateLayout();
+                    w.Close();
+                    ThemeManager.Apply(false);
                 });
                 Step("history window", () =>
                 {

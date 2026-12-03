@@ -50,7 +50,7 @@ namespace Snapix.UI
                 new ToolStripSeparator(),
                 exitItem
             });
-            _menu.Opening += (_, _) => RefreshMenu();
+            _menu.Opening += (_, _) => { RefreshMenu(); ApplyTheme(); };
 
             _icon = new NotifyIcon
             {
@@ -71,6 +71,47 @@ namespace Snapix.UI
             var t = new Timer { Interval = 250 };
             t.Tick += (_, _) => { t.Stop(); t.Dispose(); a(); };
             t.Start();
+        }
+
+        private void ApplyTheme()
+        {
+            bool dark = ThemeManager.IsDark;
+            var renderer = dark ? new ToolStripProfessionalRenderer(new DarkColors()) : new ToolStripProfessionalRenderer();
+            renderer.RoundedEdges = false;
+            _menu.Renderer = renderer;
+            _recentMenu.DropDown.Renderer = renderer;
+            var fore = dark ? Color.FromArgb(232, 234, 237) : SystemColors.ControlText;
+            void Paint(ToolStripItemCollection items)
+            {
+                foreach (ToolStripItem it in items)
+                {
+                    it.ForeColor = fore;
+                    if (it is ToolStripMenuItem mi && mi.HasDropDownItems) { mi.DropDown.Renderer = renderer; Paint(mi.DropDownItems); }
+                }
+            }
+            Paint(_menu.Items);
+        }
+
+        private sealed class DarkColors : ProfessionalColorTable
+        {
+            private static readonly Color Bg = Color.FromArgb(43, 45, 49);
+            private static readonly Color Hover = Color.FromArgb(58, 61, 66);
+            private static readonly Color Line = Color.FromArgb(74, 77, 83);
+            public override Color ToolStripDropDownBackground => Bg;
+            public override Color ImageMarginGradientBegin => Bg;
+            public override Color ImageMarginGradientMiddle => Bg;
+            public override Color ImageMarginGradientEnd => Bg;
+            public override Color MenuBorder => Line;
+            public override Color MenuItemBorder => Hover;
+            public override Color MenuItemSelected => Hover;
+            public override Color MenuItemSelectedGradientBegin => Hover;
+            public override Color MenuItemSelectedGradientEnd => Hover;
+            public override Color MenuItemPressedGradientBegin => Hover;
+            public override Color MenuItemPressedGradientEnd => Hover;
+            public override Color SeparatorDark => Line;
+            public override Color SeparatorLight => Bg;
+            public override Color CheckBackground => Hover;
+            public override Color CheckSelectedBackground => Hover;
         }
 
         private void RefreshMenu()

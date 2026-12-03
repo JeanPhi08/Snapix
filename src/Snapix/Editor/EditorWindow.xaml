@@ -4,18 +4,18 @@
         xmlns:local="clr-namespace:Snapix.Editor"
         Title="Snapix — Éditeur"
         Width="1100" Height="750" MinWidth="760" MinHeight="480"
-        Background="#F4F5F7"
+        Background="{DynamicResource Bg.Window}"
         UseLayoutRounding="True"
         WindowStartupLocation="Manual"
         Icon="pack://application:,,,/Assets/snapix.ico"
         FontFamily="Segoe UI" FontSize="13">
     <Window.Resources>
         <SolidColorBrush x:Key="Accent" Color="#1E88E5"/>
-        <SolidColorBrush x:Key="AccentLight" Color="#DCEBFB"/>
-        <SolidColorBrush x:Key="IconBrush" Color="#2B2F36"/>
+        <SolidColorBrush x:Key="AccentLight" Color="{DynamicResource AccentLight}"/>
+        <SolidColorBrush x:Key="IconBrush" Color="{DynamicResource Text.Primary}"/>
 
         <Style x:Key="Icon" TargetType="Path">
-            <Setter Property="Stroke" Value="{StaticResource IconBrush}"/>
+            <Setter Property="Stroke" Value="{DynamicResource Text.Primary}"/>
             <Setter Property="StrokeThickness" Value="1.8"/>
             <Setter Property="StrokeLineJoin" Value="Round"/>
             <Setter Property="StrokeStartLineCap" Value="Round"/>
@@ -40,10 +40,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#EAECEF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Hover}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentLight}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentLight}"/>
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -59,7 +59,7 @@
             <Setter Property="Margin" Value="2,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Focusable" Value="False"/>
-            <Setter Property="Foreground" Value="#2B2F36"/>
+            <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -68,7 +68,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#EAECEF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Hover}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.4"/>
@@ -107,10 +107,10 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="11" Background="{TemplateBinding Background}" BorderBrush="#33000000" BorderThickness="1"/>
+                        <Border x:Name="Bd" CornerRadius="11" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Border.Swatch}" BorderThickness="1"/>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2B2F36"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Text.Primary}"/>
                                 <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -121,7 +121,7 @@
 
         <Style x:Key="Sep" TargetType="Border">
             <Setter Property="Width" Value="1"/>
-            <Setter Property="Background" Value="#DADDE1"/>
+            <Setter Property="Background" Value="{DynamicResource Border.Strong}"/>
             <Setter Property="Margin" Value="8,6"/>
         </Style>
 
@@ -141,7 +141,7 @@
 
     <DockPanel>
         <!-- ===== Tools ===== -->
-        <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E3E5E8" BorderThickness="0,0,0,1" Padding="8,5">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Light}" BorderThickness="0,0,0,1" Padding="8,5">
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <RadioButton x:Name="ToolSelect" Style="{StaticResource ToolButton}" Tag="Select" ToolTip="Sélection / déplacer (V)" Checked="Tool_Checked">
@@ -181,7 +181,7 @@
                         <Path Style="{StaticResource Icon}" Data="M12,3 C12,3 6,10 6,14 A6,6 0 0 0 18,14 C18,10 12,3 12,3 Z"/>
                     </RadioButton>
                     <RadioButton x:Name="ToolPixelate" Style="{StaticResource ToolButton}" Tag="Pixelate" ToolTip="Pixeliser (P)" Checked="Tool_Checked">
-                        <Path Style="{StaticResource Icon}" Fill="{StaticResource IconBrush}" StrokeThickness="0" Data="M4,4 H9 V9 H4 Z M14,4 H19 V9 H14 Z M9,9 H14 V14 H9 Z M4,14 H9 V19 H4 Z M14,14 H19 V19 H14 Z"/>
+                        <Path Style="{StaticResource Icon}" Fill="{DynamicResource Text.Primary}" StrokeThickness="0" Data="M4,4 H9 V9 H4 Z M14,4 H19 V9 H14 Z M9,9 H14 V14 H9 Z M4,14 H9 V19 H4 Z M14,14 H19 V19 H14 Z"/>
                     </RadioButton>
                     <RadioButton x:Name="ToolCrop" Style="{StaticResource ToolButton}" Tag="Crop" ToolTip="Recadrer (C)" Checked="Tool_Checked">
                         <Path Style="{StaticResource Icon}" Data="M7,2 V17 H22 M2,7 H17 V22"/>
@@ -213,10 +213,10 @@
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="#EAECEF"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Hover}"/>
                                     </Trigger>
                                     <Trigger Property="IsChecked" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentLight}"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentLight}"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -227,10 +227,10 @@
         </Border>
 
         <!-- ===== Properties ===== -->
-        <Border DockPanel.Dock="Top" Background="#FAFBFC" BorderBrush="#E3E5E8" BorderThickness="0,0,0,1" Padding="10,4">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Bg.PanelAlt}" BorderBrush="{DynamicResource Border.Light}" BorderThickness="0,0,0,1" Padding="10,4">
             <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="Couleur" VerticalAlignment="Center" Foreground="#5F6368" Margin="0,0,6,0"/>
-                <Border x:Name="CurrentColorBorder" Width="28" Height="28" CornerRadius="6" BorderBrush="#2B2F36" BorderThickness="2" Background="#E53935" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Couleur" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" Margin="0,0,6,0"/>
+                <Border x:Name="CurrentColorBorder" Width="28" Height="28" CornerRadius="6" BorderBrush="{DynamicResource Text.Primary}" BorderThickness="2" Background="#E53935" Margin="0,0,8,0" VerticalAlignment="Center"/>
                 <StackPanel x:Name="SwatchPanel" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource Swatch}" Background="#E53935" Tag="#FFE53935" Click="Swatch_Click" ToolTip="Rouge"/>
                     <Button Style="{StaticResource Swatch}" Background="#FB8C00" Tag="#FFFB8C00" Click="Swatch_Click" ToolTip="Orange"/>
@@ -245,12 +245,12 @@
                 </StackPanel>
 
                 <Border Style="{StaticResource Sep}" Height="24"/>
-                <TextBlock Text="Épaisseur" VerticalAlignment="Center" Foreground="#5F6368"/>
+                <TextBlock Text="Épaisseur" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}"/>
                 <Slider x:Name="ThicknessSlider" Width="110" Minimum="1" Maximum="20" Value="4" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="6,0" Focusable="False" ValueChanged="Thickness_Changed" ToolTip="Épaisseur du trait, ou intensité du flou / de la pixelisation"/>
                 <TextBlock x:Name="ThicknessText" Text="4" Width="20" VerticalAlignment="Center"/>
 
                 <Border Style="{StaticResource Sep}" Height="24"/>
-                <TextBlock Text="Taille du texte" VerticalAlignment="Center" Foreground="#5F6368"/>
+                <TextBlock Text="Taille du texte" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}"/>
                 <Slider x:Name="FontSizeSlider" Width="110" Minimum="10" Maximum="96" Value="24" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="6,0" Focusable="False" ValueChanged="FontSize_Changed" ToolTip="Taille du texte, des bulles et des étapes numérotées"/>
                 <TextBlock x:Name="FontSizeText" Text="24" Width="22" VerticalAlignment="Center"/>
 
@@ -266,10 +266,10 @@
         </Border>
 
         <!-- ===== Status / actions ===== -->
-        <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="#E3E5E8" BorderThickness="0,1,0,0" Padding="10,6">
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Light}" BorderThickness="0,1,0,0" Padding="10,6">
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                    <TextBlock x:Name="SizeText" Text="" VerticalAlignment="Center" Foreground="#5F6368" Margin="0,0,12,0"/>
+                    <TextBlock x:Name="SizeText" Text="" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" Margin="0,0,12,0"/>
                     <Button Style="{StaticResource FlatButton}" ToolTip="Zoom arrière (Ctrl + molette)" Click="ZoomOut_Click">
                         <TextBlock Style="{StaticResource Glyph}" Text="&#xE71F;"/>
                     </Button>
@@ -279,7 +279,7 @@
                     </Button>
                     <Button Style="{StaticResource FlatButton}" Content="Ajuster" ToolTip="Ajuster à la fenêtre (Ctrl+0)" Click="Fit_Click"/>
                     <Button Style="{StaticResource FlatButton}" Content="100 %" ToolTip="Taille réelle (Ctrl+1)" Click="ActualSize_Click"/>
-                    <TextBlock x:Name="StatusText" Text="" VerticalAlignment="Center" Foreground="#2E7D32" FontWeight="SemiBold" Margin="12,0,0,0"/>
+                    <TextBlock x:Name="StatusText" Text="" VerticalAlignment="Center" Foreground="{DynamicResource Text.Success}" FontWeight="SemiBold" Margin="12,0,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                     <Button Style="{StaticResource FlatButton}" ToolTip="Ouvrir le dossier de cette capture" Click="OpenFolder_Click">
@@ -308,7 +308,7 @@
         </Border>
 
         <!-- ===== History panel ===== -->
-        <Border x:Name="HistoryPanel" DockPanel.Dock="Right" Width="212" Background="White" BorderBrush="#E3E5E8" BorderThickness="1,0,0,0">
+        <Border x:Name="HistoryPanel" DockPanel.Dock="Right" Width="212" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Light}" BorderThickness="1,0,0,0">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="12,10,8,6">
                     <Button DockPanel.Dock="Right" Style="{StaticResource FlatButton}" Height="26" ToolTip="Ouvrir la fenêtre d'historique complète" Click="OpenHistoryWindow_Click">
@@ -316,8 +316,8 @@
                     </Button>
                     <TextBlock Text="Historique" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center"/>
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Cliquez pour rouvrir une capture : les annotations restent modifiables." TextWrapping="Wrap" Foreground="#80868B" FontSize="11" Margin="12,0,12,6"/>
-                <ListBox x:Name="HistoryList" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                <TextBlock DockPanel.Dock="Top" Text="Cliquez pour rouvrir une capture : les annotations restent modifiables." TextWrapping="Wrap" Foreground="{DynamicResource Text.Muted}" FontSize="11" Margin="12,0,12,6"/>
+                <ListBox x:Name="HistoryList" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"
                          SelectionChanged="HistoryList_SelectionChanged" Focusable="False">
                     <ListBox.ItemContainerStyle>
@@ -329,16 +329,16 @@
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Bd" CornerRadius="8" BorderThickness="2" BorderBrush="Transparent" Background="#F4F5F7" Padding="6">
+                                        <Border x:Name="Bd" CornerRadius="8" BorderThickness="2" BorderBrush="Transparent" Background="{DynamicResource Bg.Window}" Padding="6">
                                             <ContentPresenter/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Bd" Property="Background" Value="#EAECEF"/>
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Hover}"/>
                                             </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
                                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentLight}"/>
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentLight}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -350,11 +350,11 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <StackPanel>
-                                <Border Height="100" Background="#E8EAED" CornerRadius="4">
+                                <Border Height="100" Background="{DynamicResource Bg.Thumb}" CornerRadius="4">
                                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                 </Border>
                                 <TextBlock Text="{Binding DateText}" FontSize="11.5" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Text="{Binding SizeText}" FontSize="10.5" Foreground="#80868B"/>
+                                <TextBlock Text="{Binding SizeText}" FontSize="10.5" Foreground="{DynamicResource Text.Muted}"/>
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -363,13 +363,13 @@
         </Border>
 
         <!-- ===== Canvas ===== -->
-        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="#3A3D42"
+        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource Bg.Canvas}"
                       PreviewMouseWheel="Scroller_PreviewMouseWheel" Focusable="False">
             <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
                 <Grid.LayoutTransform>
                     <ScaleTransform x:Name="StageScale" ScaleX="1" ScaleY="1"/>
                 </Grid.LayoutTransform>
-                <Border Background="White">
+                <Border Background="{DynamicResource Bg.Panel}">
                     <Border.Effect>
                         <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.45" RenderingBias="Performance"/>
                     </Border.Effect>

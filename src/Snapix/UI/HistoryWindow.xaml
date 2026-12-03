@@ -4,7 +4,7 @@
         Title="Snapix — Historique des captures"
         Width="1000" Height="680" MinWidth="520" MinHeight="360"
         WindowStartupLocation="CenterScreen"
-        Background="#F4F5F7" UseLayoutRounding="True"
+        Background="{DynamicResource Bg.Window}" UseLayoutRounding="True"
         Icon="pack://application:,,,/Assets/snapix.ico"
         FontFamily="Segoe UI" FontSize="13">
     <Window.Resources>
@@ -16,12 +16,12 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="7" Background="White" BorderBrush="#DADDE1" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" CornerRadius="7" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Strong}" BorderThickness="1" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#EAECEF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Hover}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -38,7 +38,7 @@
                                 </ContextMenu>
     </Window.Resources>
     <DockPanel>
-        <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E3E5E8" BorderThickness="0,0,0,1" Padding="16,10">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Light}" BorderThickness="0,0,0,1" Padding="16,10">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Style="{StaticResource FlatButton}" Content="Nouvelle capture" Click="NewCapture_Click"/>
@@ -47,11 +47,11 @@
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Historique des captures" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="CountText" Foreground="#80868B" Text=""/>
+                    <TextBlock x:Name="CountText" Foreground="{DynamicResource Text.Muted}" Text=""/>
                 </StackPanel>
             </DockPanel>
         </Border>
-        <TextBlock DockPanel.Dock="Bottom" Margin="16,6" Foreground="#80868B" FontSize="12"
+        <TextBlock DockPanel.Dock="Bottom" Margin="16,6" Foreground="{DynamicResource Text.Muted}" FontSize="12"
                    Text="Double-clic ou Entrée : ouvrir dans l'éditeur  ·  Ctrl+C : copier  ·  Suppr : supprimer  ·  Clic droit : plus d'options"/>
         <Grid>
             <ListBox x:Name="List" Background="Transparent" BorderThickness="0" Padding="10"
@@ -70,16 +70,16 @@
                         <Setter Property="Template">
                             <Setter.Value>
                                 <ControlTemplate TargetType="ListBoxItem">
-                                    <Border x:Name="Bd" Width="214" CornerRadius="10" Background="White" BorderBrush="#E3E5E8" BorderThickness="2" Padding="8">
+                                    <Border x:Name="Bd" Width="214" CornerRadius="10" Background="{DynamicResource Bg.Panel}" BorderBrush="{DynamicResource Border.Light}" BorderThickness="2" Padding="8">
                                         <ContentPresenter/>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#B0C7E8"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Border.Hover}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
                                             <Setter TargetName="Bd" Property="BorderBrush" Value="#1E88E5"/>
-                                            <Setter TargetName="Bd" Property="Background" Value="#EEF5FD"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Bg.Selected}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -91,17 +91,17 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <StackPanel>
-                            <Border Height="124" Background="#EEF0F2" CornerRadius="6">
+                            <Border Height="124" Background="{DynamicResource Bg.Thumb}" CornerRadius="6">
                                 <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                             </Border>
                             <TextBlock Text="{Binding DateText}" Margin="2,7,0,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding SizeText}" Margin="2,1,0,0" Foreground="#80868B" FontSize="12"/>
+                            <TextBlock Text="{Binding SizeText}" Margin="2,1,0,0" Foreground="{DynamicResource Text.Muted}" FontSize="12"/>
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
             <TextBlock x:Name="EmptyText" Text="Aucune capture pour l'instant. Appuyez sur Impr. écran pour commencer."
-                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#80868B" FontSize="15" Visibility="Collapsed"/>
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text.Muted}" FontSize="15" Visibility="Collapsed"/>
         </Grid>
     </DockPanel>
 </Window>
