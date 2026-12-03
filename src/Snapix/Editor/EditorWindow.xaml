@@ -244,15 +244,15 @@
 
                 <Border Style="{StaticResource Sep}" Height="24"/>
                 <TextBlock Text="Épaisseur" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}"/>
-                <Slider x:Name="ThicknessSlider" Width="110" Minimum="1" Maximum="20" Value="4" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="6,0" Focusable="False" ValueChanged="Thickness_Changed" ToolTip="Épaisseur du trait, ou intensité du flou / de la pixelisation"/>
+                <Slider x:Name="ThicknessSlider" Width="90" Minimum="1" Maximum="20" Value="4" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="6,0" Focusable="False" ValueChanged="Thickness_Changed" ToolTip="Épaisseur du trait, ou intensité du flou / de la pixelisation"/>
                 <TextBlock x:Name="ThicknessText" Text="4" Width="20" VerticalAlignment="Center"/>
 
                 <Border Style="{StaticResource Sep}" Height="24"/>
                 <TextBlock Text="Taille du texte" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}"/>
-                <Slider x:Name="FontSizeSlider" Width="110" Minimum="10" Maximum="96" Value="24" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="6,0" Focusable="False" ValueChanged="FontSize_Changed" ToolTip="Taille du texte, des bulles et des étapes numérotées"/>
+                <Slider x:Name="FontSizeSlider" Width="90" Minimum="10" Maximum="96" Value="24" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="6,0" Focusable="False" ValueChanged="FontSize_Changed" ToolTip="Taille du texte, des bulles et des étapes numérotées"/>
                 <TextBlock x:Name="FontSizeText" Text="24" Width="22" VerticalAlignment="Center"/>
 
-                <ComboBox x:Name="TextStyleCombo" Width="150" Margin="8,0,0,0" VerticalAlignment="Center" SelectedIndex="0" Focusable="False" SelectionChanged="TextStyle_Changed" ToolTip="Style du texte">
+                <ComboBox x:Name="TextStyleCombo" Width="175" Margin="8,0,0,0" VerticalAlignment="Center" SelectedIndex="0" Focusable="False" SelectionChanged="TextStyle_Changed" ToolTip="Style du texte">
                     <ComboBoxItem Content="Texte avec contour"/>
                     <ComboBoxItem Content="Texte sur fond"/>
                     <ComboBoxItem Content="Texte simple"/>
@@ -361,7 +361,8 @@
         </Border>
 
         <!-- ===== Canvas ===== -->
-        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="{DynamicResource Bg.Canvas}"
+        <Border Background="{DynamicResource Bg.Canvas}">
+        <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Background="Transparent"
                       PreviewMouseWheel="Scroller_PreviewMouseWheel" Focusable="False">
             <Grid x:Name="Stage" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
                 <Grid.LayoutTransform>
@@ -376,5 +377,6 @@
                 <Canvas x:Name="Overlay" IsHitTestVisible="True" ClipToBounds="False"/>
             </Grid>
         </ScrollViewer>
+        </Border>
     </DockPanel>
 </Window>
