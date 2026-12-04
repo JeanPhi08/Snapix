@@ -22,6 +22,7 @@ Outil de capture d'écran pour Windows 10/11, inspiré du flux de travail de Sha
 | Ligne | L | | Pixelisation | P |
 | Crayon | F | | Recadrer | C |
 | Surligneur | H | | Pipette | I |
+| Autocollants / smileys | K | | Extraire le texte (OCR) → presse-papier | O |
 
 - Chaque forme reste modifiable : déplacer, redimensionner (poignées), changer couleur / épaisseur / taille
 - `Maj` pendant le tracé : carré, cercle, angles de 45°

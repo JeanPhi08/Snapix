@@ -6,14 +6,14 @@ using System.Windows.Media;
 
 namespace Snapix.Editor
 {
-    public enum Tool { Select, Rect, Ellipse, Line, Arrow, Freehand, Highlight, Text, Bubble, Step, Blur, Pixelate, Crop, Picker, Sticker }
+    public enum Tool { Select, Rect, Ellipse, Line, Arrow, Freehand, Highlight, Text, Bubble, Step, Blur, Pixelate, Crop, Picker, Sticker, Ocr }
 
     /// <summary>
     /// The drawing surface. Its coordinate space is the image pixel space; the parent applies the zoom.
     /// </summary>
     public class AnnotationSurface : FrameworkElement
     {
-        private enum DragMode { None, Create, Move, Resize, Crop }
+        private enum DragMode { None, Create, Move, Resize, Crop, Ocr }
 
         private EditorDocument _doc;
         private Shape _selected;
@@ -22,6 +22,8 @@ namespace Snapix.Editor
         private int _handle = -1;
         private Shape _creating;
         private Rect _cropRect = Rect.Empty;
+        private Rect _ocrFlash = Rect.Empty;
+        private System.Windows.Threading.DispatcherTimer _flashTimer;
         private bool _moved;
 
         public static readonly Color DefaultHighlight = Color.FromRgb(0xFF, 0xEB, 0x3B);
@@ -53,6 +55,8 @@ namespace Snapix.Editor
         public event Action DocumentChanged;
         public event Action<Shape, bool> TextEditRequested;
         public event Action<Color> ColorPicked;
+        /// <summary>OCR requested on a region of the image (image pixels), or on the whole image when null.</summary>
+        public event Action<Int32Rect?> OcrRequested;
 
         public AnnotationSurface()
         {
@@ -120,6 +124,17 @@ namespace Snapix.Editor
                 var pen = new Pen(Brushes.White, 1.5 / ViewScale) { DashStyle = DashStyles.Dash };
                 dc.DrawRectangle(null, pen, _cropRect);
                 DrawSizeLabel(dc, _cropRect);
+            }
+            else if (_mode == DragMode.Ocr && !_cropRect.IsEmpty)
+            {
+                var accent = Color.FromRgb(0x3B, 0x82, 0xF6);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(40, accent.R, accent.G, accent.B)),
+                    new Pen(new SolidColorBrush(accent), 1.5 / ViewScale) { DashStyle = DashStyles.Dash }, _cropRect);
+            }
+            if (!_ocrFlash.IsEmpty)
+            {
+                var ok = Color.FromRgb(0x22, 0xC5, 0x5E);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(50, ok.R, ok.G, ok.B)), new Pen(new SolidColorBrush(ok), 2 / ViewScale), _ocrFlash);
             }
 
             if (_selected != null && _doc.Shapes.Contains(_selected) && !_selected.IsEditing)
@@ -259,6 +274,13 @@ namespace Snapix.Editor
                 case Tool.Select:
                     Selected = null;
                     return;
+                case Tool.Ocr:
+                    Selected = null;
+                    _mode = DragMode.Ocr;
+                    _cropRect = new Rect(Clamp(p), Clamp(p));
+                    CaptureMouse();
+                    e.Handled = true;
+                    return;
                 case Tool.Crop:
                     Selected = null;
                     _mode = DragMode.Crop;
@@ -380,6 +402,7 @@ namespace Snapix.Editor
                     _selected?.MoveHandle(_handle, p, shift);
                     break;
                 case DragMode.Crop:
+                case DragMode.Ocr:
                 {
                     var cp = Clamp(p);
                     _cropRect = new Rect(_start, cp);
@@ -464,6 +487,15 @@ namespace Snapix.Editor
                     if (!_moved && mode == DragMode.Move) _doc.DropLastUndo();
                     else Changed();
                     break;
+                case DragMode.Ocr:
+                {
+                    var r = _cropRect;
+                    _cropRect = Rect.Empty;
+                    var ir = new Int32Rect((int)Math.Round(r.X), (int)Math.Round(r.Y), (int)Math.Round(r.Width), (int)Math.Round(r.Height));
+                    if (ir.Width >= 6 && ir.Height >= 6) { FlashOcr(r); OcrRequested?.Invoke(ir); }
+                    else if (!_moved) { FlashOcr(new Rect(0, 0, _doc.PixelWidth, _doc.PixelHeight)); OcrRequested?.Invoke(null); }
+                    break;
+                }
                 case DragMode.Crop:
                 {
                     var r = _cropRect;
@@ -479,6 +511,24 @@ namespace Snapix.Editor
                     break;
                 }
             }
+            InvalidateVisual();
+        }
+
+        private void FlashOcr(Rect r)
+        {
+            _ocrFlash = r;
+            _flashTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            _flashTimer.Tick -= FlashTick;
+            _flashTimer.Tick += FlashTick;
+            _flashTimer.Stop();
+            _flashTimer.Start();
+            InvalidateVisual();
+        }
+
+        private void FlashTick(object sender, EventArgs e)
+        {
+            _flashTimer.Stop();
+            _ocrFlash = Rect.Empty;
             InvalidateVisual();
         }
 

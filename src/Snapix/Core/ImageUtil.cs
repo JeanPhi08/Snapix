@@ -149,5 +149,20 @@ namespace Snapix.Core
             }
             return false;
         }
+
+        public static bool CopyTextToClipboard(string text)
+        {
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                try
+                {
+                    Clipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, text), true);
+                    return true;
+                }
+                catch (COMException) { Thread.Sleep(60); }
+                catch (ExternalException) { Thread.Sleep(60); }
+            }
+            return false;
+        }
     }
 }

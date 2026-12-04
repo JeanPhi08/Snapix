@@ -8,6 +8,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Snapix.Core;
@@ -64,13 +65,14 @@ namespace Snapix.Editor
             Surface.SelectionChanged += OnSelectionChanged;
             Surface.DocumentChanged += UpdateUi;
             Surface.TextEditRequested += ShowTextEditor;
+            Surface.OcrRequested += r => _ = RunOcrAsync(r);
             Surface.ColorPicked += c =>
             {
                 SetCurrentColor(c, applyToSelection: true);
                 ShowStatus($"Couleur #{c.R:X2}{c.G:X2}{c.B:X2} sélectionnée");
             };
 
-            _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+            _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
             _statusTimer.Tick += (_, _) => { StatusText.Text = ""; _statusTimer.Stop(); };
 
             PreviewKeyDown += OnPreviewKeyDown;
@@ -220,7 +222,8 @@ namespace Snapix.Editor
             {
                 CommitText();
                 Surface.Tool = tool;
-                if (tool == Tool.Crop) Surface.Selected = null;
+                if (tool == Tool.Crop || tool == Tool.Ocr) Surface.Selected = null;
+                if (tool == Tool.Ocr) ShowStatus("OCR : sélectionnez la zone de texte à copier");
             }
         }
 
@@ -298,7 +301,7 @@ namespace Snapix.Editor
                 Tool.Select => ToolSelect, Tool.Rect => ToolRect, Tool.Ellipse => ToolEllipse, Tool.Arrow => ToolArrow,
                 Tool.Line => ToolLine, Tool.Freehand => ToolFreehand, Tool.Highlight => ToolHighlight, Tool.Text => ToolText,
                 Tool.Bubble => ToolBubble, Tool.Step => ToolStep, Tool.Blur => ToolBlur, Tool.Pixelate => ToolPixelate,
-                Tool.Crop => ToolCrop, Tool.Picker => ToolPicker, Tool.Sticker => ToolSticker, _ => ToolRect
+                Tool.Crop => ToolCrop, Tool.Picker => ToolPicker, Tool.Sticker => ToolSticker, Tool.Ocr => ToolOcr, _ => ToolRect
             };
             rb.IsChecked = true;
         }
@@ -459,6 +462,48 @@ namespace Snapix.Editor
             UndoButton.IsEnabled = _doc.CanUndo;
             RedoButton.IsEnabled = _doc.CanRedo;
             DeleteButton.IsEnabled = Surface.Selected != null;
+        }
+
+        // =====================================================================
+        // OCR
+        // =====================================================================
+        private bool _ocrBusy;
+
+        private async System.Threading.Tasks.Task RunOcrAsync(Int32Rect? region)
+        {
+            if (_doc == null || _ocrBusy) return;
+            _ocrBusy = true;
+            try
+            {
+                // Recognize what the user sees (annotations included, e.g. text added on the image).
+                BitmapSource img = _doc.RenderFinal();
+                if (region is Int32Rect r)
+                {
+                    r.X = Math.Max(0, r.X); r.Y = Math.Max(0, r.Y);
+                    r.Width = Math.Min(r.Width, img.PixelWidth - r.X); r.Height = Math.Min(r.Height, img.PixelHeight - r.Y);
+                    if (r.Width < 2 || r.Height < 2) return;
+                    img = new CroppedBitmap(img, r);
+                }
+                ShowStatus("Reconnaissance du texte…");
+                string text;
+                try { text = await OcrService.RecognizeAsync(img); }
+                catch (Exception ex) { App.LogError(ex); text = null; }
+
+                if (text == null)
+                    ShowStatus("OCR indisponible sur ce poste (aucune langue de reconnaissance Windows installée)");
+                else if (text.Length == 0)
+                    ShowStatus("Aucun texte détecté dans la zone");
+                else if (ImageUtil.CopyTextToClipboard(text))
+                {
+                    int lines = text.Split('\n').Length;
+                    var preview = text.Replace("\r", "").Replace('\n', ' ');
+                    if (preview.Length > 60) preview = preview.Substring(0, 57) + "…";
+                    ShowStatus($"Texte copié ({lines} ligne{(lines > 1 ? "s" : "")}) : « {preview} »");
+                }
+                else
+                    ShowStatus("Impossible d'accéder au presse-papier");
+            }
+            finally { _ocrBusy = false; }
         }
 
         private void ShowStatus(string text)
@@ -685,6 +730,7 @@ namespace Snapix.Editor
                 Key.C => Tool.Crop,
                 Key.I => Tool.Picker,
                 Key.K => Tool.Sticker,
+                Key.O => Tool.Ocr,
                 _ => null
             };
             if (tool.HasValue)

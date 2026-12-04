@@ -354,6 +354,27 @@ namespace Snapix
                     if (final.PixelWidth != 640) throw new Exception("render size");
                     if (EmojiRenderer.Get("😀") == null) throw new Exception("emoji rendering failed (see errors.log)");
                 });
+                // OCR: informational only (a CI server may have no recognition language installed).
+                try
+                {
+                    var dv = new System.Windows.Media.DrawingVisual();
+                    using (var dc = dv.RenderOpen())
+                    {
+                        dc.DrawRectangle(System.Windows.Media.Brushes.White, null, new Rect(0, 0, 700, 120));
+                        var ft = new System.Windows.Media.FormattedText("Bonjour Snapix 2026", System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                            new System.Windows.Media.Typeface("Segoe UI"), 48, System.Windows.Media.Brushes.Black, 1.0);
+                        dc.DrawText(ft, new Point(20, 30));
+                    }
+                    var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(700, 120, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                    rtb.Render(dv);
+                    var langs = string.Join(",", global::Windows.Media.Ocr.OcrEngine.AvailableRecognizerLanguages.Select(l => l.LanguageTag));
+                    var task = OcrService.RecognizeAsync(rtb);
+                    var frame = new DispatcherFrame();
+                    task.ContinueWith(_ => frame.Continue = false, System.Threading.Tasks.TaskScheduler.Default);
+                    Dispatcher.PushFrame(frame);
+                    log.AppendLine($"INFO OCR (langues: {langs}) -> \"{task.Result}\"");
+                }
+                catch (Exception ex) { log.AppendLine("INFO OCR error: " + ex.Message); }
                 Step("editor window", () =>
                 {
                     HistoryStore.Instance.Items.Add(new HistoryItem { Id = "selftest", Folder = Path.GetTempPath(), CreatedAt = DateTime.Now, Width = 640, Height = 360 });

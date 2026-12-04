@@ -190,6 +190,9 @@
                     <RadioButton x:Name="ToolPicker" Style="{StaticResource ToolButton}" Tag="Picker" ToolTip="Pipette : prendre une couleur dans l'image (I)" Checked="Tool_Checked">
                         <Path Style="{StaticResource Icon}" Data="M14,6 L18,10 M16,4 L20,8 L18,10 L14,6 Z M15,9 L7,17 L5,19 L4,20 M16,10 L8,18 L5,19"/>
                     </RadioButton>
+                    <RadioButton x:Name="ToolOcr" Style="{StaticResource ToolButton}" Tag="Ocr" ToolTip="Extraire le texte (OCR) : sélectionner une zone, le texte est copié dans le presse-papier. Un simple clic = toute l'image (O)" Checked="Tool_Checked">
+                        <Path Style="{StaticResource Icon}" Data="M3,8 V3 H8 M16,3 H21 V8 M21,16 V21 H16 M8,21 H3 V16 M8,8 H16 M12,8 V17"/>
+                    </RadioButton>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
