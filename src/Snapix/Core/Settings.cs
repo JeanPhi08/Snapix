@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
@@ -27,6 +28,9 @@ namespace Snapix.Core
         public int TextStyle { get; set; } = 0;
         public bool Filled { get; set; } = false;
         public string Emoji { get; set; } = "😀";
+        public double StickerSize { get; set; } = 0;          // 0 = automatic (based on font size)
+        public string LastTool { get; set; } = "Rect";        // tool preselected when the editor opens
+        public List<string> RecentEmojis { get; set; } = new(); // most recent first
 
         public int[] LastRegion { get; set; }
         public bool FirstRunDone { get; set; }

@@ -35,6 +35,8 @@ namespace Snapix.Editor
         public TextStyleKind CurrentTextStyle { get; set; } = TextStyleKind.Outline;
         public bool CurrentFilled { get; set; }
         public string CurrentEmoji { get; set; } = "😀";
+        /// <summary>Side of a sticker placed with a simple click (image pixels); 0 = automatic.</summary>
+        public double CurrentStickerSize { get; set; }
 
         /// <summary>DIPs per image pixel on screen (used to keep handles a constant size).</summary>
         public double ViewScale { get; set; } = 1;
@@ -57,6 +59,8 @@ namespace Snapix.Editor
         public event Action<Color> ColorPicked;
         /// <summary>OCR requested on a region of the image (image pixels), or on the whole image when null.</summary>
         public event Action<Int32Rect?> OcrRequested;
+        /// <summary>Raised when the user draws or resizes a sticker, with its new side, so the next one gets the same size.</summary>
+        public event Action<double> StickerSized;
 
         public AnnotationSurface()
         {
@@ -455,7 +459,7 @@ namespace Snapix.Editor
                         {
                             // Simple click with the sticker tool: place a sticker centered on the click.
                             _doc.PushUndo();
-                            double side = Math.Max(32, CurrentFontSize * 3);
+                            double side = CurrentStickerSize >= 8 ? CurrentStickerSize : Math.Max(32, CurrentFontSize * 3);
                             var st = new StickerShape { X = _start.X - side / 2, Y = _start.Y - side / 2, W = side, H = side, Emoji = CurrentEmoji };
                             _doc.Shapes.Add(st);
                             Selected = st;
@@ -479,13 +483,18 @@ namespace Snapix.Editor
                     {
                         Selected = s;
                         if (s is BubbleShape) TextEditRequested?.Invoke(s, true);
+                        if (s is StickerShape drawn) StickerSized?.Invoke(drawn.W);
                     }
                     Changed();
                     break;
                 case DragMode.Move:
                 case DragMode.Resize:
                     if (!_moved && mode == DragMode.Move) _doc.DropLastUndo();
-                    else Changed();
+                    else
+                    {
+                        if (mode == DragMode.Resize && Selected is StickerShape resized) StickerSized?.Invoke(resized.W);
+                        Changed();
+                    }
                     break;
                 case DragMode.Ocr:
                 {

@@ -55,8 +55,12 @@ namespace Snapix.Editor
             Surface.CurrentTextStyle = (TextStyleKind)TextStyleCombo.SelectedIndex;
             Surface.CurrentFilled = FilledCheck.IsChecked == true;
 
-            ToolRect.IsChecked = true;
             Surface.CurrentEmoji = string.IsNullOrEmpty(s.Emoji) ? "😀" : s.Emoji;
+            Surface.CurrentStickerSize = s.StickerSize;
+            s.RecentEmojis ??= new System.Collections.Generic.List<string>();
+            if (s.RecentEmojis.Count == 0 && !string.IsNullOrEmpty(s.Emoji)) s.RecentEmojis.Add(s.Emoji);
+            // Reopen on the last tool used, with its last settings (restored above).
+            SelectTool(Enum.TryParse<Tool>(s.LastTool, out var lastTool) && IsRememberedTool(lastTool) ? lastTool : Tool.Rect);
             StickerIcon.Source = EmojiRenderer.Get(Surface.CurrentEmoji);
             CopyButtonText.Text = s.CloseEditorAfterCopy ? "Copier et fermer (Entrée)" : "Copier (Entrée)";
 
@@ -66,6 +70,11 @@ namespace Snapix.Editor
             Surface.DocumentChanged += UpdateUi;
             Surface.TextEditRequested += ShowTextEditor;
             Surface.OcrRequested += r => _ = RunOcrAsync(r);
+            Surface.StickerSized += side =>
+            {
+                Surface.CurrentStickerSize = side;
+                AppSettings.Current.StickerSize = Math.Round(side);
+            };
             Surface.ColorPicked += c =>
             {
                 SetCurrentColor(c, applyToSelection: true);
@@ -222,13 +231,43 @@ namespace Snapix.Editor
             {
                 CommitText();
                 Surface.Tool = tool;
+                if (IsRememberedTool(tool)) AppSettings.Current.LastTool = tool.ToString();
                 if (tool == Tool.Crop || tool == Tool.Ocr) Surface.Selected = null;
                 if (tool == Tool.Ocr) ShowStatus("OCR : sélectionnez la zone de texte à copier");
             }
         }
 
+        /// <summary>One-shot tools (crop, OCR, color picker) are not reopened by default: the previous drawing tool is kept.</summary>
+        private static bool IsRememberedTool(Tool tool) => tool != Tool.Crop && tool != Tool.Ocr && tool != Tool.Picker;
+
         // ---------------- Stickers ----------------
+        private const int MaxRecentEmojis = 10; // one row of the picker
         private System.Windows.Controls.Primitives.Popup _stickerPopup;
+        private TextBlock _recentHeader;
+        private WrapPanel _recentWrap;
+
+        private Button MakeEmojiButton(string emoji)
+        {
+            var b = new Button
+            {
+                Width = 40, Height = 40, Margin = new Thickness(0), Style = (Style)FindResource("FlatButton"),
+                Padding = new Thickness(4), ToolTip = emoji,
+                Content = new Image { Source = EmojiRenderer.Get(emoji), Width = 30, Height = 30 },
+            };
+            b.Click += (_, _) => PickEmoji(emoji);
+            return b;
+        }
+
+        private void RefreshRecentEmojis()
+        {
+            if (_recentWrap == null) return;
+            var recents = AppSettings.Current.RecentEmojis;
+            _recentWrap.Children.Clear();
+            foreach (var e in recents.Take(MaxRecentEmojis)) _recentWrap.Children.Add(MakeEmojiButton(e));
+            var vis = _recentWrap.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            _recentHeader.Visibility = vis;
+            _recentWrap.Visibility = vis;
+        }
 
         private void ToolSticker_Click(object sender, MouseButtonEventArgs e)
         {
@@ -240,24 +279,21 @@ namespace Snapix.Editor
             if (_stickerPopup == null)
             {
                 var stack = new StackPanel { Margin = new Thickness(10) };
+                TextBlock MakeHeader(string text)
+                {
+                    var header = new TextBlock { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 6, 0, 4) };
+                    header.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+                    return header;
+                }
+                _recentHeader = MakeHeader("Les derniers utilisés");
+                _recentWrap = new WrapPanel { Width = 400 };
+                stack.Children.Add(_recentHeader);
+                stack.Children.Add(_recentWrap);
                 foreach (var (name, items) in EmojiRenderer.Groups)
                 {
-                    var header = new TextBlock { Text = name, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 6, 0, 4) };
-                    header.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
-                    stack.Children.Add(header);
+                    stack.Children.Add(MakeHeader(name));
                     var wrap = new WrapPanel { Width = 400 };
-                    foreach (var emoji in items)
-                    {
-                        var e = emoji;
-                        var b = new Button
-                        {
-                            Width = 40, Height = 40, Margin = new Thickness(0), Style = (Style)FindResource("FlatButton"),
-                            Padding = new Thickness(4), ToolTip = e,
-                            Content = new Image { Source = EmojiRenderer.Get(e), Width = 30, Height = 30 },
-                        };
-                        b.Click += (_, _) => PickEmoji(e);
-                        wrap.Children.Add(b);
-                    }
+                    foreach (var emoji in items) wrap.Children.Add(MakeEmojiButton(emoji));
                     stack.Children.Add(wrap);
                 }
                 var hint = new TextBlock
@@ -281,6 +317,7 @@ namespace Snapix.Editor
                     VerticalOffset = 4,
                 };
             }
+            RefreshRecentEmojis();
             _stickerPopup.IsOpen = true;
         }
 
@@ -289,6 +326,11 @@ namespace Snapix.Editor
             _stickerPopup.IsOpen = false;
             Surface.CurrentEmoji = emoji;
             AppSettings.Current.Emoji = emoji;
+            var recents = AppSettings.Current.RecentEmojis;
+            recents.Remove(emoji);
+            recents.Insert(0, emoji);
+            if (recents.Count > MaxRecentEmojis) recents.RemoveRange(MaxRecentEmojis, recents.Count - MaxRecentEmojis);
+            AppSettings.Save();
             StickerIcon.Source = EmojiRenderer.Get(emoji);
             ApplyToSelected("emoji", sh => sh is StickerShape, sh => ((StickerShape)sh).Emoji = emoji);
             ToolSticker.IsChecked = true;
@@ -432,6 +474,7 @@ namespace Snapix.Editor
                     var c = sel.MediaColor;
                     Surface.CurrentColor = c;
                     CurrentColorBorder.Background = new SolidColorBrush(c);
+                    AppSettings.Current.Color = AnnotationSurface.ColorToString(c);
                 }
                 if (!(sel is TextShape || sel is StepShape || sel is BubbleShape)) ThicknessSlider.Value = Math.Clamp(sel.Thickness, 1, 20);
                 switch (sel)
